@@ -16,11 +16,11 @@ The project adopts, from software factory v1.3.0, verbatim in `docs/standards/`:
 | Documentation | [diagrams](../standards/documentation/diagrams.md) | 3 |
 
 What they leave to the project, *assumed* until the first code lands:
-- **Domains and file roles (CQ-9, CQ-29)**: one domain, `applications`; deployable units `api/` and `web/`. Defined with the first merge request of code.
-- **Composition roots**: `api/src/main.ts` and `web/src/main.tsx`.
+- **Domains and file roles (CQ-9, CQ-29)**: one domain, `applications`; deployable units `api/`, `worker/` and `web/` (project ADR 0107 lists them; this list is kept in step).
+- **Composition roots**: `api/src/main.ts`, `worker/src/main.ts` and `web/src/main.tsx`.
 - **Shared code (CQ-23)**: the API contract types, generated from the OpenAPI description into both units.
 - **Internationalisation (CQ-32)**: French only (project ADR 0101); every interface text by key.
-- **Testing**: Vitest for unit and integration tests, Playwright for end-to-end; integration tests run against PostgreSQL in the pipeline's stack; JUnit XML and lcov reports in `reports/`; no coverage threshold.
+- **Testing**: Vitest for unit and integration tests, Playwright for end-to-end; integration tests run against PostgreSQL, Elasticsearch, Redis and ElasticMQ in the pipeline's stack; JUnit XML and lcov reports in `reports/`; no coverage threshold.
 - **Reviewing**: captures with Playwright; evidence uploaded to the merge request.
 - **Diagrams**: in `docs/diagrams/`, Mermaid sources rendered to SVG.
 

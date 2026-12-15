@@ -12,11 +12,15 @@ The project's single vocabulary (base ADR 0003). A domain word not listed here i
 | **Sort** | The order of the rows, on one or more fields, always ending with a unique tie-breaker so the order is total. |
 | **View** | A filter and a sort together: what the grid currently shows. |
 | **Page** | A bounded run of consecutive rows of a view, fetched in one request. |
-| **Cursor** | An opaque token marking a position in a view, from which the next or previous page is read. |
+| **Cursor** | An opaque token marking a position in a view, from which the next page is read. It carries the search parameters, so the server can rebuild an expired search key. |
 | **First screen** | The rows visible without scrolling when the grid opens, and what the recruiter sees first. |
 | **Total** | The number of rows a view holds; may be an estimate on large views. |
 | **Revision** | The version number of one application, raised on every change; used to detect concurrent changes. |
 | **Conflict** | A change sent against a revision that is no longer the current one. |
-| **Change feed** | The stream of application changes of an organisation, which keeps open grids up to date. |
+| **Search index** | The denormalised copy of every application the grid reads, filters, sorts and searches. The list never reads the database. |
+| **Indexing queue** | The ordered messages (application ID and revision) that tell workers an application changed. |
+| **Indexing worker** | Reads a changed application from the database and writes its document to the search index, versioned by revision. |
+| **Index check** | The scheduled worker that finds applications whose revision in the index is behind the database, and queues them again. |
+| **Relevance** | The score of an application for the search text, used as the default sort when there is one. |
 | **Search key** | The hash of everything that affects a search (organisation, filters, sort, search text, relevance settings). Names one cached list of application IDs while a recruiter pages through it. |
 | **ID cache** | The short-lived store of application IDs per search key, in result order. Holds IDs only, never content. |
