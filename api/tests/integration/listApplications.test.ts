@@ -131,7 +131,7 @@ describe('GET /orgs/{org}/applications', () => {
        WHERE application.id = $1`,
       [row?.id],
     );
-    expect(row).toEqual({ ...stored, matches: true });
+    expect(row).toEqual({ ...stored, relevance: null, matches: true });
   });
 
   it('the first page carries the exact total', async () => {
