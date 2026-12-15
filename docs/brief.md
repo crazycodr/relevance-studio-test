@@ -8,6 +8,24 @@ As given by the operator, translated to English (base ADR 0003); the original is
 > A recruiter opens the list of her organisation's applications: hundreds of thousands of rows, filters, sorts, and colleagues who change the same files at the same time.
 > Design the API contract and the grid so that the first screen shows fast, and the rest too, even when the volume doubles. Tell us what you load, when, and what you refuse to load.
 
+## Evaluation criteria
+
+As given by the operator, translated to English.
+
+**What will be looked at**
+- What the solution solves, and how.
+- The why and the how: the design patterns chosen, and the simple solution that comes out of them.
+- How it holds in a multi-tenant environment: a thousand organisations, one codebase.
+- The choices and trade-offs: why this solution and not another.
+
+**Rules of the game**
+- Every tool is allowed: AI coding agents, libraries, documentation, any Azure, AWS or GCP resource. Say what was used and why.
+- Lines of code are not counted; a README explaining the approach and its reasons can be enough.
+- External services (mail, chat, antivirus…) may be simulated: the logic is judged, not the access.
+- Delivered as a link to a GitHub repository, a video presentation, or both.
+
+The operator's decision: the solution is proven running locally.
+
 ## Design
 
 The grid never reads the database. It reads a denormalised Elasticsearch index, kept in sync by a queue and workers, and pages with a cursor that caches application IDs only. The first screen costs 100 IDs and 100 documents, whether the organisation holds 500,000 applications or 1,000,000.
