@@ -100,7 +100,8 @@ function readOptional(value: string | undefined): string | undefined {
 
 /** @throws {InvalidFilter} when the text is longer than 200 characters. */
 function readText(value: string | undefined): string | undefined {
-  const text = readOptional(value);
+  // Spaces between words do not change a search: "Awa  Diallo" and "Awa Diallo" are one view, one future search key.
+  const text = readOptional(value?.replace(/\s+/g, ' '));
   if (text !== undefined && text.length > maximumTextLength) {
     throw new InvalidFilter(`The search text must be ${maximumTextLength} characters at most.`);
   }

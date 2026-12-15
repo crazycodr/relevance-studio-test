@@ -7,5 +7,7 @@ export type SortValue = number | string;
 export interface ApplicationListPosition {
   organisationId: string;
   criteria: ApplicationCriteria;
+  /** The instant recency is measured from, fixed at the first page so relevance does not drift while paging. */
+  relevanceOrigin: string;
   sortValues: SortValue[];
 }

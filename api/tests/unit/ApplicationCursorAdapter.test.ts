@@ -9,11 +9,19 @@ import { aCriteria } from './ApplicationCriteriaBuilder.ts';
 const position: ApplicationListPosition = {
   organisationId: 'org_0001',
   criteria: aCriteria({ text: 'Awa', sort: { field: 'relevance' }, anyOf: { status: ['new'] } }),
+  relevanceOrigin: '2026-12-15T17:00:00.000Z',
   sortValues: [11.42, 'app_org_0001_0000042'],
 };
 
 function aCursorPayload(fields: Record<string, unknown>): string {
-  const payload = { version: 2, organisationId: 'org_0001', search: {}, sortValues: [1, 'app_1'], ...fields };
+  const payload = {
+    version: 2,
+    organisationId: 'org_0001',
+    search: {},
+    relevanceOrigin: '2026-12-15T17:00:00.000Z',
+    sortValues: [1, 'app_1'],
+    ...fields,
+  };
   return Buffer.from(JSON.stringify(payload)).toString('base64url');
 }
 
@@ -50,6 +58,12 @@ describe('ApplicationCursorAdapter', () => {
     const cursor = aCursorPayload({ search: { rejection_reason: 'salary' } });
 
     const read = () => ApplicationCursorAdapter.toPosition(cursor, 'org_0001');
+
+    expect(read).toThrow(InvalidCursor);
+  });
+
+  it('a cursor without the origin of its relevance is refused', () => {
+    const read = () => ApplicationCursorAdapter.toPosition(aCursorPayload({ relevanceOrigin: 'now' }), 'org_0001');
 
     expect(read).toThrow(InvalidCursor);
   });

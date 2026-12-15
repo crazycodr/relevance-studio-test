@@ -12,6 +12,7 @@ interface CursorPayload {
   organisationId: string;
   /** The normalised search parameters of the view. */
   search: Record<string, string>;
+  relevanceOrigin: string;
   sortValues: SortValue[];
 }
 
@@ -27,6 +28,7 @@ export const ApplicationCursorAdapter = Object.freeze({
       version: cursorVersion,
       organisationId: position.organisationId,
       search: ApplicationCriteriaAdapter.toParameters(position.criteria),
+      relevanceOrigin: position.relevanceOrigin,
       sortValues: position.sortValues,
     };
     return Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
@@ -45,6 +47,7 @@ export const ApplicationCursorAdapter = Object.freeze({
     return {
       organisationId: payload.organisationId,
       criteria: readCriteria(payload.search),
+      relevanceOrigin: payload.relevanceOrigin,
       sortValues: payload.sortValues,
     };
   },
@@ -85,6 +88,8 @@ function isCursorPayload(value: unknown): value is CursorPayload {
     candidate.version === cursorVersion &&
     typeof candidate.organisationId === 'string' &&
     isSearch(candidate.search) &&
+    typeof candidate.relevanceOrigin === 'string' &&
+    !Number.isNaN(Date.parse(candidate.relevanceOrigin)) &&
     isSortValues(candidate.sortValues)
   );
 }

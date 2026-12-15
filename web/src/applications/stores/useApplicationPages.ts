@@ -124,7 +124,7 @@ export function useApplicationPages(dependencies: {
   // Each answered page may open the next one (its cursor), so the window is checked again after every change.
   useEffect(() => {
     syncWindow();
-  }, [state.pageCursors, state.pages, state.failedPage, syncWindow]);
+  }, [state.pageCursors, state.pages, state.failedPage, state.searchCount, syncWindow]);
 
   const showRows = useCallback(
     (firstVisibleRow: number, lastVisibleRow: number) => {

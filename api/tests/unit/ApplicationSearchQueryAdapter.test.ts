@@ -12,6 +12,7 @@ function aSearch(criteria: Partial<ApplicationCriteria>, fields: Partial<Applica
     organisationId: 'org_0001',
     criteria: aCriteria(criteria),
     limit: 100,
+    relevanceOrigin: '2026-12-15T17:00:00.000Z',
     afterSortValues: undefined,
     ...fields,
   };
@@ -94,6 +95,12 @@ describe('ApplicationSearchQueryAdapter', () => {
     expect(query.query).toMatchObject({
       function_score: { functions: [{ weight: 1 }, { weight: 0.15 }, { weight: 0.15 }], boost_mode: 'multiply' },
     });
+  });
+
+  it('recency is measured from the origin of the search, not from the time of each page', () => {
+    const query = ApplicationSearchQueryAdapter.toQuery(aSearch({ text: 'awa', sort: { field: 'relevance' } }));
+
+    expect(JSON.stringify(query.query)).toContain('"origin":"2026-12-15T17:00:00.000Z"');
   });
 
   it('relevance sorts best match first, then by ID', () => {

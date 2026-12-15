@@ -18,6 +18,7 @@ export function registerApplicationController(
     const search = ApplicationPageRequestAdapter.toSearch({
       organisationId: request.params.org,
       query: request.query,
+      receivedAt: new Date(),
     });
     const page = await dependencies.applicationSearchRepository.getPage(search);
     return ApplicationPageResponseAdapter.toResponse(page);

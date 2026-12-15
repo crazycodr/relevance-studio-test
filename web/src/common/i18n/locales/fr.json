@@ -58,7 +58,11 @@
     "-score": "Meilleur score d’abord",
     "candidate_name": "Candidat, de A à Z",
     "job_title": "Poste, de A à Z",
-    "-last_activity_at": "Activité la plus récente d’abord"
+    "-last_activity_at": "Activité la plus récente d’abord",
+    "score": "Plus bas score d’abord",
+    "status": "Statut",
+    "stage": "Étape",
+    "-updated_at": "Modification la plus récente d’abord"
   },
   "source": {
     "career_site": "Site carrière",

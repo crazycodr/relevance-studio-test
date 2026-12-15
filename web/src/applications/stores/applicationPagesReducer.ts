@@ -13,6 +13,8 @@ export interface ApplicationPagesState {
   total: { value: number; isExact: boolean } | undefined;
   facets: ApplicationFacets | undefined;
   failedPage: number | undefined;
+  /** Raised by each new search, so the grid asks for its first page even when nothing was loaded before. */
+  searchCount: number;
 }
 
 export type ApplicationPagesEvent =
@@ -30,6 +32,7 @@ export const initialApplicationPagesState: ApplicationPagesState = {
   total: undefined,
   facets: undefined,
   failedPage: undefined,
+  searchCount: 0,
 };
 
 /** State transitions of the grid's pages; pure, so every path is tested without a browser. */
@@ -40,7 +43,7 @@ export function applicationPagesReducer(
   switch (event.type) {
     // New criteria: nothing of the previous search is kept, not even its cursors, which carry the old criteria.
     case ApplicationPagesAction.searchStarted:
-      return initialApplicationPagesState;
+      return { ...initialApplicationPagesState, searchCount: state.searchCount + 1 };
     case ApplicationPagesAction.pageRequested:
       return { ...state, loadingPages: new Set(state.loadingPages).add(event.page), failedPage: undefined };
     case ApplicationPagesAction.pageLoaded:

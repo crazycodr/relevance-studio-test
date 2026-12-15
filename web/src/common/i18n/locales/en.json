@@ -58,7 +58,11 @@
     "-score": "Highest score first",
     "candidate_name": "Candidate, A to Z",
     "job_title": "Job opening, A to Z",
-    "-last_activity_at": "Latest activity first"
+    "-last_activity_at": "Latest activity first",
+    "score": "Lowest score first",
+    "status": "Status",
+    "stage": "Stage",
+    "-updated_at": "Latest change first"
   },
   "source": {
     "career_site": "Career site",

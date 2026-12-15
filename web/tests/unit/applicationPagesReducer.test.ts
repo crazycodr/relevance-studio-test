@@ -148,6 +148,6 @@ describe('applicationPagesReducer', () => {
 
     const searched = applicationPagesReducer(loaded, { type: ApplicationPagesAction.searchStarted });
 
-    expect(searched).toEqual(initialApplicationPagesState);
+    expect(searched).toEqual({ ...initialApplicationPagesState, searchCount: 1 });
   });
 });

@@ -3,8 +3,19 @@ import { applicationStageValues, applicationStatusValues } from '../../common/co
 import type { ApplicationCriteria, ApplicationFilterField } from '../models/ApplicationCriteria.ts';
 import type { ApplicationFacets } from '../models/ApplicationPage.ts';
 
-// Sorts offered besides the default one (best match with search text, newest without); see the contract's allow-list.
-const sortOptions = ['applied_at', '-score', 'candidate_name', 'job_title', '-last_activity_at'];
+// Sorts offered besides the default one (best match with search text, newest without): one useful direction per
+// field of the contract's allow-list, plus both for the score.
+const sortOptions = [
+  'applied_at',
+  '-score',
+  'score',
+  'candidate_name',
+  'job_title',
+  'status',
+  'stage',
+  '-last_activity_at',
+  '-updated_at',
+];
 
 /** Values offered for a filter: the contract's list when it closes one, otherwise the values the facets counted. */
 function getFilterValues(field: ApplicationFilterField, facets: ApplicationFacets | undefined): readonly string[] {

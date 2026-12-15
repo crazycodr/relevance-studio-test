@@ -39,6 +39,7 @@ export function createApplicationSearchRepository(dependencies: {
           ? {
               organisationId: search.organisationId,
               criteria: search.criteria,
+              relevanceOrigin: search.relevanceOrigin,
               sortValues: ApplicationHitAdapter.toSortValues(lastHit.sortValues),
             }
           : undefined,

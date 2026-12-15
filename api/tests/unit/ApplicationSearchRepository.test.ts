@@ -53,7 +53,14 @@ function anAggregationAnswer() {
 }
 
 function aSearch(fields: Partial<ApplicationSearch> = {}): ApplicationSearch {
-  return { organisationId: 'org_0001', criteria: aCriteria(), limit: 2, afterSortValues: undefined, ...fields };
+  return {
+    organisationId: 'org_0001',
+    criteria: aCriteria(),
+    limit: 2,
+    relevanceOrigin: '2026-12-15T17:00:00.000Z',
+    afterSortValues: undefined,
+    ...fields,
+  };
 }
 
 function aRepository(searchDriver: SearchDriver) {
@@ -69,6 +76,7 @@ describe('ApplicationSearchRepository', () => {
     expect(page.nextPosition).toEqual({
       organisationId: 'org_0001',
       criteria: aCriteria(),
+      relevanceOrigin: '2026-12-15T17:00:00.000Z',
       sortValues: [999, 'app_1'],
     });
   });

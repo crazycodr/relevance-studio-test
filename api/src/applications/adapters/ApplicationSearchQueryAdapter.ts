@@ -46,7 +46,7 @@ export const ApplicationSearchQueryAdapter = Object.freeze({
     };
     const allFacetFilters = [...facetFilters.values()].flat();
     return {
-      query: criteria.text === undefined ? query : favourRecentActiveApplications(query),
+      query: criteria.text === undefined ? query : favourRecentActiveApplications(query, search.relevanceOrigin),
       postFilter: allFacetFilters.length === 0 ? undefined : { bool: { filter: allFacetFilters } },
       sort: [...toSort(criteria.sort), { id: 'asc' }],
       aggregations: search.afterSortValues === undefined ? toFacetAggregations(facetFilters) : undefined,
@@ -86,13 +86,16 @@ function toTextQuery(text: string): estypes.QueryDslQueryContainer {
 
 // Recent and active applications come first among equal matches, but never ahead of a clearly better match:
 // the factor stays between 1 and 1.3.
-function favourRecentActiveApplications(query: estypes.QueryDslQueryContainer): estypes.QueryDslQueryContainer {
+function favourRecentActiveApplications(
+  query: estypes.QueryDslQueryContainer,
+  origin: string,
+): estypes.QueryDslQueryContainer {
   return {
     function_score: {
       query,
       functions: [
         { weight: 1 },
-        { gauss: { applied_at: { origin: 'now', scale: '365d', decay: 0.5 } }, weight: 0.15 },
+        { gauss: { applied_at: { origin, scale: '365d', decay: 0.5 } }, weight: 0.15 },
         { filter: { terms: { status: ['new', 'active'] } }, weight: 0.15 },
       ],
       score_mode: 'sum',

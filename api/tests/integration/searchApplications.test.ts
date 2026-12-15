@@ -200,7 +200,31 @@ describe('sorts', () => {
   });
 });
 
+async function pageOneRowAtATime(query: string): Promise<string[]> {
+  const ids: string[] = [];
+  let page = await getPage(`limit=1&${query}`);
+  ids.push(...page.body.rows.map((row) => row.id));
+  while (page.body.cursor !== null) {
+    page = await getPage(`cursor=${page.body.cursor}`);
+    ids.push(...page.body.rows.map((row) => row.id));
+  }
+  return ids;
+}
+
 describe('paging a view by cursor', () => {
+  it.each([
+    ['a search by relevance', 'q=awa%20diallo'],
+    ['a sort on the folded candidate name', 'sort=candidate_name'],
+    ['a sort on a date', 'sort=-applied_at'],
+    ['a sort on score', 'sort=score'],
+  ])('paging %s one row at a time gives the rows of one page, in its order', async (_name, query) => {
+    const onePage = await getPage(`limit=100&${query}`);
+
+    const ids = await pageOneRowAtATime(query);
+
+    expect(ids).toEqual(onePage.body.rows.map((row) => row.id));
+  });
+
   it('paging a filtered, sorted search serves each of its applications once, in order', async () => {
     const names: string[] = [];
     let page = await getPage('limit=1&stage=screening&sort=-score');

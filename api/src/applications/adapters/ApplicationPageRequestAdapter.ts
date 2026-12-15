@@ -8,6 +8,8 @@ export interface ApplicationPageRequest {
   organisationId: string;
   /** The query string as parsed: a parameter given twice comes as a list. */
   query: Readonly<Partial<Record<string, string | string[]>>>;
+  /** When the request came: a new search measures recency from it. */
+  receivedAt: Date;
 }
 
 const defaultLimit = 100;
@@ -32,6 +34,7 @@ export const ApplicationPageRequestAdapter = Object.freeze({
         organisationId: request.organisationId,
         criteria: ApplicationCriteriaAdapter.toCriteria(searchParameters),
         limit: pageLimit,
+        relevanceOrigin: request.receivedAt.toISOString(),
         afterSortValues: undefined,
       };
     }
@@ -43,6 +46,7 @@ export const ApplicationPageRequestAdapter = Object.freeze({
       organisationId: request.organisationId,
       criteria: position.criteria,
       limit: pageLimit,
+      relevanceOrigin: position.relevanceOrigin,
       afterSortValues: position.sortValues,
     };
   },

@@ -22,6 +22,12 @@ describe('ApplicationCriteriaAdapter', () => {
     expect(criteria).toEqual(aCriteria({ text: 'awa diallo', sort: { field: 'relevance' } }));
   });
 
+  it('spaces between the words of a search text do not change the search', () => {
+    const criteria = ApplicationCriteriaAdapter.toCriteria({ q: 'awa \t  diallo' });
+
+    expect(criteria.text).toBe('awa diallo');
+  });
+
   it('a list filter keeps each value once, in order', () => {
     const criteria = ApplicationCriteriaAdapter.toCriteria({ status: 'new, active,new' });
 
