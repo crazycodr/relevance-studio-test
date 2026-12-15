@@ -24,8 +24,11 @@ What they leave to the project, *assumed* until the first code lands:
 - **Reviewing**: captures with Playwright; evidence uploaded to the merge request.
 - **Diagrams**: in `docs/diagrams/`, Mermaid sources rendered to PNG by `npm run diagrams`, with the SHA-256 of each source in `<name>.fingerprint`.
 
-Not copied: the linting pages for JavaScript and PHP, languages the project does not use; the code-style README still lists them. No departure from any rule.
+- **Coverage in reviews (TS-10)**: the lcov report and its readable summary stay in the local `reports/<suite>/coverage/`, and the merge request carries the summary. Departure: no line-by-line view in the merge request, as the project has no hosted pipeline nor coverage service (project ADR 0102); accepted by the operator on 2026-12-15.
+
+Not copied: the linting pages for JavaScript and PHP, languages the project does not use; the code-style README still lists them. No other departure from any rule.
 
 ## History
 - Created at factorization, software factory v1.3.0.
 - Adjusted with the first code (merge request 1 of the application grid): units, composition roots, added file roles and the diagram format, as the code has them.
+- Adjusted on 2026-12-15: coverage shown in reviews by its summary only, without a line-by-line view (TS-10), as the operator decided.
