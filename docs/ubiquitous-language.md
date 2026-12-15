@@ -18,3 +18,5 @@ The project's single vocabulary (base ADR 0003). A domain word not listed here i
 | **Revision** | The version number of one application, raised on every change; used to detect concurrent changes. |
 | **Conflict** | A change sent against a revision that is no longer the current one. |
 | **Change feed** | The stream of application changes of an organisation, which keeps open grids up to date. |
+| **Search key** | The hash of everything that affects a search (organisation, filters, sort, search text, relevance settings). Names one cached list of application IDs while a recruiter pages through it. |
+| **ID cache** | The short-lived store of application IDs per search key, in result order. Holds IDs only, never content. |
