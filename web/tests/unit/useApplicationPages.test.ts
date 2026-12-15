@@ -136,4 +136,22 @@ describe('useApplicationPages', () => {
 
     expect(store.result.current.state.failedPage).toBe(0);
   });
+
+  it('retrying a failed page under new criteria asks for the page of the new criteria', async () => {
+    const { repository, requests } = aControlledRepository();
+    const store = renderStore(repository);
+    await act(async () => {
+      requests[0]?.fail(new Error('down'));
+      await Promise.resolve();
+    });
+    store.rerender(hiredCriteria);
+
+    act(() => {
+      store.result.current.retry();
+    });
+
+    await waitFor(() => {
+      expect(requests.at(-1)?.request.criteria).toBe(hiredCriteria);
+    });
+  });
 });

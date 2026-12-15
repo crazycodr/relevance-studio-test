@@ -4,15 +4,14 @@ import type { ApplicationCriteria, ApplicationFilterField } from '../models/Appl
 import type { ApplicationFacets } from '../models/ApplicationPage.ts';
 
 // Sorts offered besides the default one (best match with search text, newest without): one useful direction per
-// field of the contract's allow-list, plus both for the score.
+// field of the contract's allow-list, plus both for the score. Status and stage are left out: their order is the
+// codes' alphabetical one, not the hiring workflow's, until the operator decides (plan question 19).
 const sortOptions = [
   'applied_at',
   '-score',
   'score',
   'candidate_name',
   'job_title',
-  'status',
-  'stage',
   '-last_activity_at',
   '-updated_at',
 ];
