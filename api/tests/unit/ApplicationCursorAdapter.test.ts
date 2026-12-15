@@ -1,16 +1,24 @@
-// The cursor carries a position in a view and is refused when it does not belong to the organisation asked for.
+// The cursor carries a view and a position in it, and is refused when it does not belong to the organisation asked
+// for or carries a search the grid does not accept.
 import { describe, expect, it } from 'vitest';
 import type { ApplicationListPosition } from '../../src/applications/models/ApplicationListPosition.ts';
 import { ApplicationCursorAdapter } from '../../src/applications/adapters/ApplicationCursorAdapter.ts';
 import { InvalidCursor } from '../../src/applications/errors/ApplicationListErrors.ts';
+import { aCriteria } from './ApplicationCriteriaBuilder.ts';
 
 const position: ApplicationListPosition = {
   organisationId: 'org_0001',
-  sortValues: [1_765_000_000_000, 'app_org_0001_0000042'],
+  criteria: aCriteria({ text: 'Awa', sort: { field: 'relevance' }, anyOf: { status: ['new'] } }),
+  sortValues: [11.42, 'app_org_0001_0000042'],
 };
 
+function aCursorPayload(fields: Record<string, unknown>): string {
+  const payload = { version: 2, organisationId: 'org_0001', search: {}, sortValues: [1, 'app_1'], ...fields };
+  return Buffer.from(JSON.stringify(payload)).toString('base64url');
+}
+
 describe('ApplicationCursorAdapter', () => {
-  it('a cursor reads back as the position it was made from', () => {
+  it('a cursor reads back as the view and position it was made from', () => {
     const cursor = ApplicationCursorAdapter.toCursor(position);
 
     const readPosition = ApplicationCursorAdapter.toPosition(cursor, 'org_0001');
@@ -32,8 +40,14 @@ describe('ApplicationCursorAdapter', () => {
     expect(read).toThrow(InvalidCursor);
   });
 
-  it('a cursor of another version is refused', () => {
-    const cursor = Buffer.from(JSON.stringify({ ...position, version: 0 })).toString('base64url');
+  it('a cursor of the version before filters is refused', () => {
+    const read = () => ApplicationCursorAdapter.toPosition(aCursorPayload({ version: 1 }), 'org_0001');
+
+    expect(read).toThrow(InvalidCursor);
+  });
+
+  it('a cursor carrying a filter outside the allow-list is refused', () => {
+    const cursor = aCursorPayload({ search: { rejection_reason: 'salary' } });
 
     const read = () => ApplicationCursorAdapter.toPosition(cursor, 'org_0001');
 
@@ -41,11 +55,7 @@ describe('ApplicationCursorAdapter', () => {
   });
 
   it('a cursor with sort values of another shape is refused', () => {
-    const cursor = Buffer.from(JSON.stringify({ ...position, version: 1, sortValues: [1, 'app_1', 'extra'] })).toString(
-      'base64url',
-    );
-
-    const read = () => ApplicationCursorAdapter.toPosition(cursor, 'org_0001');
+    const read = () => ApplicationCursorAdapter.toPosition(aCursorPayload({ sortValues: [{}, 'app_1'] }), 'org_0001');
 
     expect(read).toThrow(InvalidCursor);
   });

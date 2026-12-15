@@ -30,7 +30,7 @@ export interface paths {
         };
         /**
          * One page of the applications of an organisation.
-         * @description Without a cursor, a new search: the first page, its total and the cursor of the next page. With a cursor, the next page; the total is not computed again. There is no page number and no offset.
+         * @description Without a cursor, a new search: filters, sort and search text, and the first page with its total, facets and the cursor of the next page. With a cursor, the next page of the same search: the cursor carries the search, so no other search parameter is accepted, and the total and facets are not computed again. There is no page number and no offset. Any parameter outside the allow-list is refused. Lists of values are comma-separated; ranges take `<field>.from` and `<field>.to`, both included.
          */
         get: operations["listApplications"];
         put?: never;
@@ -51,7 +51,7 @@ export interface components {
         };
         Error: {
             /** @enum {string} */
-            code: "invalid_limit" | "invalid_cursor" | "search_unavailable" | "not_found" | "internal_error";
+            code: "invalid_limit" | "invalid_cursor" | "cursor_with_params" | "unsupported_filter" | "unsupported_sort" | "invalid_filter" | "search_unavailable" | "not_found" | "internal_error";
             message: string;
         };
         ApplicationPage: {
@@ -59,6 +59,7 @@ export interface components {
             /** @description Cursor of the next page; null on the last page. */
             cursor: string | null;
             total?: components["schemas"]["Total"];
+            facets?: components["schemas"]["Facets"];
             /** @description Always false until the ID cache exists; true when an expired search was replayed. */
             reordered: boolean;
         };
@@ -66,6 +67,16 @@ export interface components {
         Total: {
             value: number;
             exact: boolean;
+        };
+        /** @description Returned with the first page only. Rows per value of each field, counting every filter but the field's own, so the recruiter sees what each other value would give. */
+        Facets: {
+            stage: components["schemas"]["FacetCounts"];
+            status: components["schemas"]["FacetCounts"];
+            department: components["schemas"]["FacetCounts"];
+            source: components["schemas"]["FacetCounts"];
+        };
+        FacetCounts: {
+            [key: string]: number;
         };
         ApplicationRow: {
             id: string;
@@ -79,6 +90,8 @@ export interface components {
             /** Format: date-time */
             applied_at: string;
             score: number | null;
+            /** @description Relevance score for the search text; null without `q`. */
+            relevance: number | null;
             /** @description Always true until the ID cache freezes the order. */
             matches: boolean;
         };
@@ -131,6 +144,42 @@ export interface operations {
                 cursor?: string;
                 /** @description Rows per page. */
                 limit?: number;
+                /** @description Search text, at most 200 characters; matched against candidate name, job title and tags. */
+                q?: string;
+                /** @description `<field>` ascending or `-<field>` descending, among applied_at, updated_at, last_activity_at, status, stage, job_title, score, candidate_name; or `relevance`, best match first, with `q` only. Defaults to `relevance` with `q`, `-applied_at` without. The ID always breaks ties. */
+                sort?: string;
+                /** @description Statuses, any of. */
+                status?: string;
+                /** @description Stages, any of. */
+                stage?: string;
+                /** @description Job opening IDs, any of. */
+                job_id?: string;
+                /** @description Owner IDs, any of. */
+                owner_id?: string;
+                /** @description Sources, any of. */
+                source?: string;
+                /** @description Departments, any of. */
+                department?: string;
+                /** @description Tags, all of. */
+                tags?: string;
+                /** @description Start of the candidate name, accents and case ignored. */
+                candidate_name?: string;
+                /** @description Lowest applied at, included. */
+                "applied_at.from"?: string;
+                /** @description Highest applied at, included. */
+                "applied_at.to"?: string;
+                /** @description Lowest updated at, included. */
+                "updated_at.from"?: string;
+                /** @description Highest updated at, included. */
+                "updated_at.to"?: string;
+                /** @description Lowest last activity at, included. */
+                "last_activity_at.from"?: string;
+                /** @description Highest last activity at, included. */
+                "last_activity_at.to"?: string;
+                /** @description Lowest score, included. */
+                "score.from"?: number;
+                /** @description Highest score, included. */
+                "score.to"?: number;
             };
             header?: never;
             path: {
@@ -149,7 +198,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApplicationPage"];
                 };
             };
-            /** @description `invalid_limit` when the limit is out of range, `invalid_cursor` when the cursor cannot be read or belongs to another organisation. */
+            /** @description `invalid_limit` when the limit is out of range, `invalid_cursor` when the cursor cannot be read or belongs to another organisation, `cursor_with_params` when a cursor comes with other search parameters, `unsupported_filter` or `unsupported_sort` for a field outside the allow-list, `invalid_filter` for a value its field cannot take. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -179,6 +228,6 @@ type ReadonlyArray<T> = [
     unknown[]
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
 export const healthStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Health"]["status"]> = ["ok"];
-export const errorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Error"]["code"]> = ["invalid_limit", "invalid_cursor", "search_unavailable", "not_found", "internal_error"];
+export const errorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Error"]["code"]> = ["invalid_limit", "invalid_cursor", "cursor_with_params", "unsupported_filter", "unsupported_sort", "invalid_filter", "search_unavailable", "not_found", "internal_error"];
 export const applicationStageValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ApplicationStage"]> = ["applied", "screening", "interview", "assessment", "offer"];
 export const applicationStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ApplicationStatus"]> = ["new", "active", "on_hold", "rejected", "withdrawn", "hired"];

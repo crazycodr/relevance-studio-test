@@ -5,7 +5,8 @@ import type { ApplicationSearchRepository } from '../repositories/ApplicationSea
 
 interface ListApplicationsRoute {
   Params: { org: string };
-  Querystring: { cursor?: string; limit?: string };
+  // Any parameter may come, once or repeated: the adapter refuses those outside the allow-list.
+  Querystring: Partial<Record<string, string | string[]>>;
 }
 
 /** HTTP entry point of the application grid. Errors reach the server's single error boundary. */
@@ -16,8 +17,7 @@ export function registerApplicationController(
   server.get<ListApplicationsRoute>('/orgs/:org/applications', async (request) => {
     const search = ApplicationPageRequestAdapter.toSearch({
       organisationId: request.params.org,
-      cursor: request.query.cursor,
-      limit: request.query.limit,
+      query: request.query,
     });
     const page = await dependencies.applicationSearchRepository.getPage(search);
     return ApplicationPageResponseAdapter.toResponse(page);

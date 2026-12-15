@@ -2,6 +2,12 @@ import { Client } from '@elastic/elasticsearch';
 import type { estypes } from '@elastic/elasticsearch';
 import { CodedError } from '../errors/CodedError.ts';
 
+/** Settings and mappings of an index, created together. */
+export interface IndexDefinition {
+  settings: estypes.IndicesIndexSettings;
+  mappings: estypes.MappingTypeMapping;
+}
+
 /** The search index refused or did not answer a write. */
 export class SearchIndexDriverFailure extends CodedError {
   readonly code = 'search_index_driver_failure';
@@ -22,10 +28,10 @@ export interface BulkWriteResult {
 
 export interface SearchIndexDriver {
   /**
-   * Drops the index if it exists, then creates it with its mappings.
+   * Drops the index if it exists, then creates it with its settings and mappings.
    * @throws {SearchIndexDriverFailure} when the index refuses or does not answer.
    */
-  recreateIndex: (index: string, mappings: estypes.MappingTypeMapping) => Promise<void>;
+  recreateIndex: (index: string, definition: IndexDefinition) => Promise<void>;
   /**
    * Writes documents in one bulk request, each with its external version.
    * @throws {SearchIndexDriverFailure} when the index refuses a document for another reason than its version.
@@ -43,10 +49,14 @@ export function createElasticsearchIndexDriver(settings: { url: string }): Searc
   const client = new Client({ node: settings.url });
 
   return Object.freeze({
-    async recreateIndex(index: string, mappings: estypes.MappingTypeMapping): Promise<void> {
+    async recreateIndex(index: string, definition: IndexDefinition): Promise<void> {
       try {
         await client.indices.delete({ index, ignore_unavailable: true });
-        await client.indices.create({ index, mappings, settings: { number_of_replicas: 0 } });
+        await client.indices.create({
+          index,
+          mappings: definition.mappings,
+          settings: { ...definition.settings, number_of_replicas: 0 },
+        });
       } catch (cause) {
         throw new SearchIndexDriverFailure(`The index ${index} could not be created.`, { cause });
       }

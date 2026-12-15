@@ -3,7 +3,7 @@ info:
   title: Application grid API
   version: 1.0.0
   description: >
-    Lists the applications of one organisation, one page at a time, by cursor.
+    Lists the applications of one organisation, one page at a time, by cursor, filtered, sorted and searched.
     The list is read from the search index, never from the database.
     See docs/adr/0110-api-contract.md.
 paths:
@@ -29,9 +29,12 @@ paths:
       operationId: listApplications
       summary: One page of the applications of an organisation.
       description: >
-        Without a cursor, a new search: the first page, its total and the cursor of the next page.
-        With a cursor, the next page; the total is not computed again.
-        There is no page number and no offset.
+        Without a cursor, a new search: filters, sort and search text, and the first page with its total, facets and
+        the cursor of the next page.
+        With a cursor, the next page of the same search: the cursor carries the search, so no other search parameter
+        is accepted, and the total and facets are not computed again.
+        There is no page number and no offset. Any parameter outside the allow-list is refused.
+        Lists of values are comma-separated; ranges take `<field>.from` and `<field>.to`, both included.
       parameters:
         - name: org
           in: path
@@ -53,6 +56,124 @@ paths:
             minimum: 1
             maximum: 200
             default: 100
+        - name: q
+          in: query
+          required: false
+          description: Search text, at most 200 characters; matched against candidate name, job title and tags.
+          schema:
+            type: string
+            maxLength: 200
+        - name: sort
+          in: query
+          required: false
+          description: >
+            `<field>` ascending or `-<field>` descending, among applied_at, updated_at, last_activity_at, status, stage,
+            job_title, score, candidate_name; or `relevance`, best match first, with `q` only.
+            Defaults to `relevance` with `q`, `-applied_at` without. The ID always breaks ties.
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          description: Statuses, any of.
+          schema:
+            type: string
+        - name: stage
+          in: query
+          required: false
+          description: Stages, any of.
+          schema:
+            type: string
+        - name: job_id
+          in: query
+          required: false
+          description: Job opening IDs, any of.
+          schema:
+            type: string
+        - name: owner_id
+          in: query
+          required: false
+          description: Owner IDs, any of.
+          schema:
+            type: string
+        - name: source
+          in: query
+          required: false
+          description: Sources, any of.
+          schema:
+            type: string
+        - name: department
+          in: query
+          required: false
+          description: Departments, any of.
+          schema:
+            type: string
+        - name: tags
+          in: query
+          required: false
+          description: Tags, all of.
+          schema:
+            type: string
+        - name: candidate_name
+          in: query
+          required: false
+          description: Start of the candidate name, accents and case ignored.
+          schema:
+            type: string
+        - name: applied_at.from
+          in: query
+          required: false
+          description: Lowest applied at, included.
+          schema:
+            type: string
+            format: date-time
+        - name: applied_at.to
+          in: query
+          required: false
+          description: Highest applied at, included.
+          schema:
+            type: string
+            format: date-time
+        - name: updated_at.from
+          in: query
+          required: false
+          description: Lowest updated at, included.
+          schema:
+            type: string
+            format: date-time
+        - name: updated_at.to
+          in: query
+          required: false
+          description: Highest updated at, included.
+          schema:
+            type: string
+            format: date-time
+        - name: last_activity_at.from
+          in: query
+          required: false
+          description: Lowest last activity at, included.
+          schema:
+            type: string
+            format: date-time
+        - name: last_activity_at.to
+          in: query
+          required: false
+          description: Highest last activity at, included.
+          schema:
+            type: string
+            format: date-time
+        - name: score.from
+          in: query
+          required: false
+          description: Lowest score, included.
+          schema:
+            type: integer
+        - name: score.to
+          in: query
+          required: false
+          description: Highest score, included.
+          schema:
+            type: integer
       responses:
         '200':
           description: One page.
@@ -63,7 +184,10 @@ paths:
         '400':
           description: >
             `invalid_limit` when the limit is out of range,
-            `invalid_cursor` when the cursor cannot be read or belongs to another organisation.
+            `invalid_cursor` when the cursor cannot be read or belongs to another organisation,
+            `cursor_with_params` when a cursor comes with other search parameters,
+            `unsupported_filter` or `unsupported_sort` for a field outside the allow-list,
+            `invalid_filter` for a value its field cannot take.
           content:
             application/json:
               schema:
@@ -89,7 +213,18 @@ components:
       properties:
         code:
           type: string
-          enum: [invalid_limit, invalid_cursor, search_unavailable, not_found, internal_error]
+          enum:
+            [
+              invalid_limit,
+              invalid_cursor,
+              cursor_with_params,
+              unsupported_filter,
+              unsupported_sort,
+              invalid_filter,
+              search_unavailable,
+              not_found,
+              internal_error,
+            ]
         message:
           type: string
     ApplicationPage:
@@ -105,6 +240,8 @@ components:
           type: [string, 'null']
         total:
           $ref: '#/components/schemas/Total'
+        facets:
+          $ref: '#/components/schemas/Facets'
         reordered:
           description: Always false until the ID cache exists; true when an expired search was replayed.
           type: boolean
@@ -117,10 +254,42 @@ components:
           type: integer
         exact:
           type: boolean
+    Facets:
+      description: >
+        Returned with the first page only. Rows per value of each field, counting every filter but the field's own,
+        so the recruiter sees what each other value would give.
+      type: object
+      required: [stage, status, department, source]
+      properties:
+        stage:
+          $ref: '#/components/schemas/FacetCounts'
+        status:
+          $ref: '#/components/schemas/FacetCounts'
+        department:
+          $ref: '#/components/schemas/FacetCounts'
+        source:
+          $ref: '#/components/schemas/FacetCounts'
+    FacetCounts:
+      type: object
+      additionalProperties:
+        type: integer
     ApplicationRow:
       type: object
       required:
-        [id, revision, candidate_name, job_title, department, location, stage, status, applied_at, score, matches]
+        [
+            id,
+            revision,
+            candidate_name,
+            job_title,
+            department,
+            location,
+            stage,
+            status,
+            applied_at,
+            score,
+            relevance,
+            matches,
+          ]
       properties:
         id:
           type: string
@@ -143,6 +312,9 @@ components:
           format: date-time
         score:
           type: [integer, 'null']
+        relevance:
+          description: Relevance score for the search text; null without `q`.
+          type: [number, 'null']
         matches:
           description: Always true until the ID cache freezes the order.
           type: boolean
