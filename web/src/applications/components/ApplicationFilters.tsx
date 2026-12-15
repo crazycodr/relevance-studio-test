@@ -41,6 +41,7 @@ export function ApplicationFilters(props: {
   const labelOf = (field: ApplicationFilterField, value: string) =>
     field === 'status' || field === 'stage' || field === 'source' ? t(`${field}.${value}`, value) : value;
 
+  // Each control names itself: a label wrapping a select would otherwise add every option to its accessible name.
   return (
     <form
       className="grid-filters"
@@ -52,6 +53,7 @@ export function ApplicationFilters(props: {
       <label className="grid-search">
         {t('filters.search')}
         <input
+          aria-label={t('filters.search')}
           type="search"
           value={criteria.text}
           placeholder={t('filters.searchPlaceholder')}
@@ -64,6 +66,7 @@ export function ApplicationFilters(props: {
         <label key={field}>
           {t(`filters.${field}`)}
           <select
+            aria-label={t(`filters.${field}`)}
             value={criteria.filters[field]}
             onChange={(event) => {
               onChange({ ...criteria, filters: { ...criteria.filters, [field]: event.target.value } });
@@ -84,6 +87,7 @@ export function ApplicationFilters(props: {
       <label>
         {t('filters.sort')}
         <select
+          aria-label={t('filters.sort')}
           value={criteria.sort}
           onChange={(event) => {
             onChange({ ...criteria, sort: event.target.value });
