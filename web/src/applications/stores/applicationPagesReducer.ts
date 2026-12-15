@@ -1,5 +1,5 @@
 import { ApplicationPagesAction } from '../enums/ApplicationPagesAction.ts';
-import type { ApplicationPage } from '../models/ApplicationPage.ts';
+import type { ApplicationFacets, ApplicationPage } from '../models/ApplicationPage.ts';
 import type { ApplicationRow } from '../models/ApplicationRow.ts';
 
 /** What the grid knows of the list: a window of pages, and the cursor to read each page again. */
@@ -11,10 +11,12 @@ export interface ApplicationPagesState {
   /** Rows reached so far: the grid grows as pages answer, it never sizes itself on the total. */
   reachedRowCount: number;
   total: { value: number; isExact: boolean } | undefined;
+  facets: ApplicationFacets | undefined;
   failedPage: number | undefined;
 }
 
 export type ApplicationPagesEvent =
+  | { type: typeof ApplicationPagesAction.searchStarted }
   | { type: typeof ApplicationPagesAction.pageRequested; page: number }
   | { type: typeof ApplicationPagesAction.pageLoaded; page: number; pageSize: number; content: ApplicationPage }
   | { type: typeof ApplicationPagesAction.pageFailed; page: number }
@@ -26,6 +28,7 @@ export const initialApplicationPagesState: ApplicationPagesState = {
   pageCursors: [null],
   reachedRowCount: 0,
   total: undefined,
+  facets: undefined,
   failedPage: undefined,
 };
 
@@ -35,6 +38,9 @@ export function applicationPagesReducer(
   event: ApplicationPagesEvent,
 ): ApplicationPagesState {
   switch (event.type) {
+    // New criteria: nothing of the previous search is kept, not even its cursors, which carry the old criteria.
+    case ApplicationPagesAction.searchStarted:
+      return initialApplicationPagesState;
     case ApplicationPagesAction.pageRequested:
       return { ...state, loadingPages: new Set(state.loadingPages).add(event.page), failedPage: undefined };
     case ApplicationPagesAction.pageLoaded:
@@ -70,5 +76,6 @@ function applyLoadedPage(
     pageCursors,
     reachedRowCount: Math.max(state.reachedRowCount, event.page * event.pageSize + event.content.rows.length),
     total: event.content.total ?? state.total,
+    facets: event.content.facets ?? state.facets,
   };
 }

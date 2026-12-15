@@ -38,7 +38,7 @@ test('opening the grid asks for its first page once', async ({ page }) => {
 test('a recruiter reads the grid in French', async ({ page }) => {
   await page.goto('/');
 
-  await page.getByRole('combobox').selectOption('fr');
+  await page.getByLabel('Language').selectOption('fr');
 
   await expect(page.getByRole('columnheader').first()).toHaveText('Candidat');
 });

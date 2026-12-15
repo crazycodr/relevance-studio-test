@@ -277,19 +277,19 @@ components:
       type: object
       required:
         [
-            id,
-            revision,
-            candidate_name,
-            job_title,
-            department,
-            location,
-            stage,
-            status,
-            applied_at,
-            score,
-            relevance,
-            matches,
-          ]
+          id,
+          revision,
+          candidate_name,
+          job_title,
+          department,
+          location,
+          stage,
+          status,
+          applied_at,
+          score,
+          relevance,
+          matches,
+        ]
       properties:
         id:
           type: string

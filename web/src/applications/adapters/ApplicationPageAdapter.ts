@@ -1,4 +1,5 @@
 import type { components } from '../../common/contract/openapi.generated.ts';
+import type { ApplicationCriteria } from '../models/ApplicationCriteria.ts';
 import type { ApplicationPage } from '../models/ApplicationPage.ts';
 import type { ApplicationRow } from '../models/ApplicationRow.ts';
 
@@ -7,11 +8,28 @@ type ApplicationRowResponse = components['schemas']['ApplicationRow'];
 
 /** Adapter between the API contract and the pages the grid keeps. */
 export const ApplicationPageAdapter = Object.freeze({
-  /** Builds the query string of a page request. */
-  toQuery(request: { cursor: string | null; limit: number }): string {
+  /**
+   * Builds the query string of a page request: the criteria for a first page, the cursor alone for the next ones,
+   * since the cursor carries its search and the API refuses both together.
+   */
+  toQuery(request: { criteria: ApplicationCriteria; cursor: string | null; limit: number }): string {
     const parameters = new URLSearchParams({ limit: String(request.limit) });
     if (request.cursor !== null) {
       parameters.set('cursor', request.cursor);
+      return parameters.toString();
+    }
+    const { criteria } = request;
+    const text = criteria.text.trim();
+    if (text !== '') {
+      parameters.set('q', text);
+    }
+    for (const [field, value] of Object.entries(criteria.filters)) {
+      if (value !== '') {
+        parameters.set(field, value);
+      }
+    }
+    if (criteria.sort !== '') {
+      parameters.set('sort', criteria.sort);
     }
     return parameters.toString();
   },
@@ -24,6 +42,7 @@ export const ApplicationPageAdapter = Object.freeze({
       rows: response.rows.map(toRow),
       nextCursor: response.cursor,
       total: response.total === undefined ? undefined : { value: response.total.value, isExact: response.total.exact },
+      facets: response.facets,
     };
   },
 });
@@ -40,5 +59,6 @@ function toRow(row: ApplicationRowResponse): ApplicationRow {
     status: row.status,
     appliedAt: row.applied_at,
     score: row.score,
+    relevance: row.relevance,
   };
 }

@@ -6,6 +6,13 @@ export function ApplicationTotal(props: { total: { value: number; isExact: boole
   if (props.total === undefined) {
     return <p className="grid-total">{t('grid.loading')}</p>;
   }
+  if (props.total.value === 0) {
+    return (
+      <p className="grid-total" data-testid="application-total">
+        {t('grid.noMatch')}
+      </p>
+    );
+  }
   const options = {
     count: props.total.value,
     formattedCount: new Intl.NumberFormat(i18n.language).format(props.total.value),

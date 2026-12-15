@@ -6,7 +6,14 @@ A worked solution to a volume problem: a grid of 500,000 job applications that s
 
 A recruiter opens the grid of one organisation and scrolls through its 10,000 generated applications. The grid reads a search index, never the database, one page of 100 rows at a time by cursor; it renders only the rows on screen and keeps at most 5 pages in memory. French and English.
 
-Not yet: filters, sorts and search; more than one organisation; changes after seeding; a frozen order while paging. Each comes in a later merge request.
+The recruiter filters by status, stage, department and source, each value showing how many applications it holds; sorts; and searches by candidate name, job opening or tag, best match first. Typing waits 250 ms before searching and aborts the request in flight. The API takes the whole allow-list of the brief and refuses anything else with `400` ([ADR 0110](docs/adr/0110-api-contract.md)), for instance:
+
+```text
+GET /orgs/org_0001/applications?q=awa%20diallo&status=new,active&score.from=50&limit=100
+GET /orgs/org_0001/applications?cursor=<cursor of the previous page>
+```
+
+Not yet: more than one organisation; changes after seeding; a frozen order while paging. Each comes in a later merge request. After a change to the index's analysers, `npm run seed` recreates the index.
 
 ## Run it
 

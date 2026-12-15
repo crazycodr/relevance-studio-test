@@ -35,6 +35,36 @@ body {
   color: #57606a;
 }
 
+.grid-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.grid-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  color: #57606a;
+}
+
+.grid-filters input,
+.grid-filters select {
+  font: inherit;
+  color: #1f2328;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.grid-search input {
+  width: 18rem;
+}
+
 .language-picker {
   margin-left: auto;
 }

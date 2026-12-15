@@ -18,6 +18,8 @@ The project's single vocabulary (base ADR 0003). A domain word not listed here i
 | **Application grid** | The screen listing an organisation's applications as rows, with filters, sorts and inline changes. |
 | **Filter** | A condition on application fields that narrows the rows of the grid. |
 | **Sort** | The order of the rows, on one or more fields, always ending with a unique tie-breaker so the order is total. |
+| **Facet** | The number of rows of a view per value of one field (stage, status, department, source), counted with every filter but that field's own. |
+| **Search text** | The words a recruiter types to search; matched against the candidate name, the job title and the tags, and ranked by relevance. |
 | **View** | A filter and a sort together: what the grid currently shows. |
 | **Page** | A bounded run of consecutive rows of a view, fetched in one request. |
 | **Cursor** | An opaque token marking a position in a view, from which the next page is read. It carries the search parameters, so the server can rebuild an expired search key. |
