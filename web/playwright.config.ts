@@ -9,6 +9,6 @@ export default defineConfig({
   timeout: 180_000,
   outputDir: `${reportsFolder}/artifacts`,
   reporter: [['list'], ['junit', { outputFile: `${reportsFolder}/junit.xml` }]],
-  use: { baseURL: process.env.E2E_BASE_URL ?? 'http://web', locale: 'en-CA' },
+  use: { baseURL: process.env.E2E_BASE_URL ?? 'http://grid-web', locale: 'en-CA' },
   projects: [{ name: 'desktop', use: { ...devices['Desktop Chrome'] } }],
 });

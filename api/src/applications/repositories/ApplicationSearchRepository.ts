@@ -13,7 +13,7 @@ const exactTotalUpTo = 10_000;
 export interface ApplicationSearchRepository {
   /**
    * Reads one page of applications of an organisation from the search index, never from the database.
-   * @throws {ApplicationSearchUnavailable} when the search index does not answer.
+   * @throws {ApplicationSearchUnavailable} when the search index does not answer, or answers an unexpected sort.
    */
   getPage: (search: ApplicationSearch) => Promise<ApplicationPage>;
 }
@@ -33,7 +33,10 @@ export function createApplicationSearchRepository(dependencies: {
       return {
         applications: applicationHits.map((hit) => ApplicationHitAdapter.toApplication(hit.source)),
         nextPosition: hasNextPage
-          ? { organisationId: search.organisationId, sortValues: lastHit.sortValues }
+          ? {
+              organisationId: search.organisationId,
+              sortValues: ApplicationHitAdapter.toSortValues(lastHit.sortValues),
+            }
           : undefined,
         total: result.total,
       };

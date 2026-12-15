@@ -1,5 +1,6 @@
 import type { DatabaseDriver } from '@relevance-studio/worker/indexing';
 import type { Application } from '../models/SeedData.ts';
+import { ApplicationColumnsAdapter } from '../adapters/ApplicationColumnsAdapter.ts';
 import { insertColumns } from './insertColumns.ts';
 
 /** Applications of organisations. */
@@ -21,21 +22,7 @@ export function createApplicationRepository(dependencies: { databaseDriver: Data
                 source, tags_json, score, applied_at, last_activity_at)`,
           models: applications,
         },
-        (models) => [
-          models.map((model) => model.id),
-          models.map((model) => model.organisationId),
-          models.map((model) => model.candidateId),
-          models.map((model) => model.jobOpeningId),
-          models.map((model) => model.ownerId),
-          models.map((model) => model.stage),
-          models.map((model) => model.status),
-          models.map((model) => model.rejectionReason),
-          models.map((model) => model.source),
-          models.map((model) => JSON.stringify(model.tags)),
-          models.map((model) => model.score),
-          models.map((model) => model.appliedAt),
-          models.map((model) => model.lastActivityAt),
-        ],
+        ApplicationColumnsAdapter.toColumns,
       );
     },
   });

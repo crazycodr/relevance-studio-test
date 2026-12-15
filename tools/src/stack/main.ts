@@ -1,7 +1,7 @@
 // Pipeline step "Stack healthy": the API and the grid of the pipeline's stack answer.
 const services = [
   { name: 'api', url: `${process.env.API_URL ?? 'http://api:3000'}/health` },
-  { name: 'web', url: process.env.E2E_BASE_URL ?? 'http://web' },
+  { name: 'web', url: process.env.E2E_BASE_URL ?? 'http://grid-web' },
 ];
 const deadline = Date.now() + 120_000;
 

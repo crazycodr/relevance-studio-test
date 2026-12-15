@@ -1,3 +1,4 @@
+import { ApplicationPagesAction } from '../enums/ApplicationPagesAction.ts';
 import type { ApplicationPage } from '../models/ApplicationPage.ts';
 import type { ApplicationRow } from '../models/ApplicationRow.ts';
 
@@ -12,13 +13,6 @@ export interface ApplicationPagesState {
   total: { value: number; isExact: boolean } | undefined;
   failedPage: number | undefined;
 }
-
-export const ApplicationPagesAction = Object.freeze({
-  pageRequested: 'pageRequested',
-  pageLoaded: 'pageLoaded',
-  pageFailed: 'pageFailed',
-  pagesForgotten: 'pagesForgotten',
-} as const);
 
 export type ApplicationPagesEvent =
   | { type: typeof ApplicationPagesAction.pageRequested; page: number }

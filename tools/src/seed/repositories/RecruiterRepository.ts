@@ -1,5 +1,6 @@
 import type { DatabaseDriver } from '@relevance-studio/worker/indexing';
 import type { Recruiter } from '../models/SeedData.ts';
+import { RecruiterColumnsAdapter } from '../adapters/RecruiterColumnsAdapter.ts';
 import { insertColumns } from './insertColumns.ts';
 
 /** Recruiters of organisations. */
@@ -14,11 +15,7 @@ export function createRecruiterRepository(dependencies: { databaseDriver: Databa
             'INSERT INTO recruiter (id, organisation_id, name) SELECT * FROM unnest($1::text[], $2::text[], $3::text[])',
           models: recruiters,
         },
-        (models) => [
-          models.map((model) => model.id),
-          models.map((model) => model.organisationId),
-          models.map((model) => model.name),
-        ],
+        RecruiterColumnsAdapter.toColumns,
       );
     },
   });

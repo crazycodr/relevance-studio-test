@@ -6,6 +6,14 @@ The project's single vocabulary (base ADR 0003). A domain word not listed here i
 |---|---|
 | **Application** | One candidate's application to one job opening, owned by an organisation. The row of the grid. |
 | **Organisation** | The customer account that owns applications and the recruiters who work on them. Every read is scoped to one organisation. |
+| **Candidate** | A person who applies to job openings of an organisation; may apply several times. |
+| **Job opening** | A position an organisation recruits for, with its title, department and location. |
+| **Stage** | Where an application stands in the hiring process: applied, screening, interview, assessment, offer. |
+| **Status** | The state of an application: new, active, on hold, rejected, withdrawn, hired. |
+| **Owner** | The recruiter responsible for an application. |
+| **Source** | Where an application came from (career site, referral, job board…). |
+| **Tag** | A free label an organisation puts on applications. |
+| **Score** | A number from 0 to 100 summarising the evaluations of an application; may be absent. |
 | **Recruiter** | A user of an organisation who reviews and changes applications. Several recruiters work on the same applications at once. |
 | **Application grid** | The screen listing an organisation's applications as rows, with filters, sorts and inline changes. |
 | **Filter** | A condition on application fields that narrows the rows of the grid. |

@@ -1,7 +1,7 @@
 // The grid's pages: what a loaded, failed, retried or forgotten page changes.
 import { describe, expect, it } from 'vitest';
+import { ApplicationPagesAction } from '../../src/applications/enums/ApplicationPagesAction.ts';
 import {
-  ApplicationPagesAction,
   applicationPagesReducer,
   initialApplicationPagesState,
 } from '../../src/applications/stores/applicationPagesReducer.ts';

@@ -2,11 +2,8 @@ import { useCallback, useEffect, useReducer, useRef } from 'react';
 import type { ApplicationPageRepository } from '../repositories/ApplicationPageRepository.ts';
 import { PageWindowService } from '../services/PageWindowService.ts';
 import type { ApplicationRow } from '../models/ApplicationRow.ts';
-import {
-  ApplicationPagesAction,
-  applicationPagesReducer,
-  initialApplicationPagesState,
-} from './applicationPagesReducer.ts';
+import { ApplicationPagesAction } from '../enums/ApplicationPagesAction.ts';
+import { applicationPagesReducer, initialApplicationPagesState } from './applicationPagesReducer.ts';
 import type { ApplicationPagesState } from './applicationPagesReducer.ts';
 
 // At most 5 pages in memory: about 500 rows, whatever the size of the organisation.
@@ -34,21 +31,29 @@ export function useApplicationPages(dependencies: {
     stateRef.current = state;
   }, [state]);
   const visibleRowsRef = useRef({ first: 0, last: 0 });
+  // Pages asked for and not answered yet, known at once: the reducer's state reaches the effects one render later,
+  // and a page must never be asked for twice (one request when the grid opens).
+  const requestedPagesRef = useRef(new Set<number>());
+  const heldPagesRef = useRef(new Set<number>());
 
   const loadPage = useCallback(
     async (page: number) => {
       const cursor = stateRef.current.pageCursors[page];
-      if (cursor === undefined) {
+      if (cursor === undefined || requestedPagesRef.current.has(page)) {
         return;
       }
+      requestedPagesRef.current.add(page);
       dispatch({ type: ApplicationPagesAction.pageRequested, page });
       try {
         const content = await repository.getPage({ cursor });
+        heldPagesRef.current.add(page);
         dispatch({ type: ApplicationPagesAction.pageLoaded, page, pageSize, content });
       } catch (cause) {
         // Shown to the recruiter, who can retry; the cause stays in the console for diagnosis.
         console.error(cause);
         dispatch({ type: ApplicationPagesAction.pageFailed, page });
+      } finally {
+        requestedPagesRef.current.delete(page);
       }
     },
     [repository, pageSize],
@@ -60,7 +65,7 @@ export function useApplicationPages(dependencies: {
       return;
     }
     const { first, last } = visibleRowsRef.current;
-    const heldPages = new Set([...current.pages.keys(), ...current.loadingPages]);
+    const heldPages = new Set([...heldPagesRef.current, ...requestedPagesRef.current]);
     const toLoad = PageWindowService.getPagesToLoad({
       firstVisibleRow: first,
       lastVisibleRow: last,
@@ -70,11 +75,12 @@ export function useApplicationPages(dependencies: {
     });
     toLoad.forEach((page) => void loadPage(page));
     const toForget = PageWindowService.getPagesToForget({
-      heldPages: [...current.pages.keys()],
+      heldPages: [...heldPagesRef.current],
       visiblePage: Math.floor(first / pageSize),
       maximumPages: maximumHeldPages,
     });
     if (toForget.length > 0) {
+      toForget.forEach((page) => heldPagesRef.current.delete(page));
       dispatch({ type: ApplicationPagesAction.pagesForgotten, pages: toForget });
     }
   }, [loadPage, pageSize]);

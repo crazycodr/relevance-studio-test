@@ -62,7 +62,11 @@ services:
       test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1/ > /dev/null']
       interval: 3s
       retries: 30
-    networks: [default, proxy]
+    networks:
+      # Browsers inside the network use grid-web: `web` is a top-level domain on Chromium's HSTS preload list, so
+      # Chromium turns http://web into https://web, which nothing serves.
+      default: { aliases: [grid-web] }
+      proxy: {}
     labels:
       traefik.enable: 'true'
       traefik.docker.network: proxy

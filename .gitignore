@@ -6,7 +6,7 @@ IMPROVEMENTS.md
 # Local environment and generated reports
 .env
 node_modules/
-reports/
+/reports/
 dist/
 test-results/
 playwright-report/

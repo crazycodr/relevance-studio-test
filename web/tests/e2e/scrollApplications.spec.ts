@@ -21,6 +21,20 @@ test('a recruiter scrolls from the first to the last of 10,000 applications', as
   await expect(page.locator('[role="row"][aria-rowindex="10001"]')).toHaveAttribute('data-application-id', /^app_/);
 });
 
+test('opening the grid asks for its first page once', async ({ page }) => {
+  const firstPageRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/applications?') && !request.url().includes('cursor=')) {
+      firstPageRequests.push(request.url());
+    }
+  });
+
+  await page.goto('/');
+  await expect(page.locator('[role="row"][aria-rowindex="2"]')).toHaveAttribute('data-application-id', /^app_/);
+
+  expect(firstPageRequests).toHaveLength(1);
+});
+
 test('a recruiter reads the grid in French', async ({ page }) => {
   await page.goto('/');
 

@@ -7,7 +7,7 @@ const cursorVersion = 1;
 interface CursorPayload {
   version: number;
   organisationId: string;
-  sortValues: (string | number)[];
+  sortValues: [number, string];
 }
 
 /**
@@ -20,7 +20,7 @@ export const ApplicationCursorAdapter = Object.freeze({
     const payload: CursorPayload = {
       version: cursorVersion,
       organisationId: position.organisationId,
-      sortValues: position.sortValues.filter(isCursorValue),
+      sortValues: position.sortValues,
     };
     return Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   },
@@ -60,12 +60,11 @@ function isCursorPayload(value: unknown): value is CursorPayload {
   return (
     candidate.version === cursorVersion &&
     typeof candidate.organisationId === 'string' &&
-    Array.isArray(candidate.sortValues) &&
-    candidate.sortValues.length > 0 &&
-    candidate.sortValues.every(isCursorValue)
+    isSortValues(candidate.sortValues)
   );
 }
 
-function isCursorValue(value: unknown): value is string | number {
-  return typeof value === 'string' || typeof value === 'number';
+// The sort of the view: applied date as epoch milliseconds, then ID.
+function isSortValues(value: unknown): value is [number, string] {
+  return Array.isArray(value) && value.length === 2 && typeof value[0] === 'number' && typeof value[1] === 'string';
 }

@@ -27,7 +27,7 @@ const indexName = 'applications_integration';
 const databaseDriver = createPostgresDriver({ url: databaseUrl });
 
 interface PageBody {
-  rows: { id: string; applied_at: string }[];
+  rows: Record<string, unknown>[];
   cursor: string | null;
   total?: { value: number; exact: boolean };
   code?: string;
@@ -106,14 +106,32 @@ describe('GET /orgs/{org}/applications', () => {
   it('rows come newest first', async () => {
     const rows = await listEveryRow('org_large');
 
-    const appliedAt = rows.map((row) => row.applied_at);
+    const appliedAt = rows.map((row) => String(row.applied_at));
     expect(appliedAt).toEqual([...appliedAt].sort().reverse());
   });
 
   it('an organisation never sees the applications of another', async () => {
     const rows = await listEveryRow('org_small');
 
-    expect(rows.every((row) => row.id.startsWith('app_org_small_'))).toBe(true);
+    expect(rows.every((row) => String(row.id).startsWith('app_org_small_'))).toBe(true);
+  });
+
+  it('a row carries every field of its application as stored in the database', async () => {
+    const page = await getPage('/orgs/org_small/applications?limit=1');
+    const row = page.body.rows[0];
+
+    const [stored] = await databaseDriver.query<Record<string, unknown>>(
+      `SELECT application.id, application.revision, candidate.name AS candidate_name, job_opening.title AS job_title,
+              job_opening.department, job_opening.location, application.stage, application.status,
+              to_char(application.applied_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS applied_at,
+              application.score
+       FROM application
+       JOIN candidate ON candidate.id = application.candidate_id
+       JOIN job_opening ON job_opening.id = application.job_opening_id
+       WHERE application.id = $1`,
+      [row?.id],
+    );
+    expect(row).toEqual({ ...stored, matches: true });
   });
 
   it('the first page carries the exact total', async () => {

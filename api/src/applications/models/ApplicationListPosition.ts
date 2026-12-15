@@ -1,7 +1,5 @@
-import type { estypes } from '@elastic/elasticsearch';
-
-/** Where the next page of a view starts: the sort values of the last row served. */
+/** Where the next page of a view starts: the sort values of the last row served (applied date, then ID). */
 export interface ApplicationListPosition {
   organisationId: string;
-  sortValues: estypes.SortResults;
+  sortValues: [number, string];
 }

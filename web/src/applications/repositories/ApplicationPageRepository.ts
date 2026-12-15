@@ -1,11 +1,12 @@
 import type { HttpDriver } from '../../common/drivers/HttpDriver.ts';
 import { ApplicationPageAdapter } from '../adapters/ApplicationPageAdapter.ts';
+import { ApplicationPageUnavailable } from '../errors/ApplicationPageErrors.ts';
 import type { ApplicationPage } from '../models/ApplicationPage.ts';
 
 export interface ApplicationPageRepository {
   /**
    * Reads one page of the organisation's applications: the first one without a cursor.
-   * @throws {HttpRequestFailure} when the API answers with an error or does not answer.
+   * @throws {ApplicationPageUnavailable} when the API answers with an error or does not answer.
    */
   getPage: (request: { cursor: string | null; signal?: AbortSignal }) => Promise<ApplicationPage>;
 }
@@ -21,7 +22,12 @@ export function createApplicationPageRepository(dependencies: {
   return Object.freeze({
     async getPage(request: { cursor: string | null; signal?: AbortSignal }): Promise<ApplicationPage> {
       const query = ApplicationPageAdapter.toQuery({ cursor: request.cursor, limit: dependencies.pageSize });
-      const body = await dependencies.httpDriver.getJson(`${basePath}?${query}`, request.signal);
+      let body: unknown;
+      try {
+        body = await dependencies.httpDriver.getJson(`${basePath}?${query}`, request.signal);
+      } catch (cause) {
+        throw new ApplicationPageUnavailable('A page of applications could not be read.', { cause });
+      }
       return ApplicationPageAdapter.toPage(body);
     },
   });
