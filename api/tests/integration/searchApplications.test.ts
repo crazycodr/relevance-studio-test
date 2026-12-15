@@ -107,6 +107,18 @@ describe('search with relevance', () => {
     expect(names[0]).toBe('Awa Diallo');
   });
 
+  it('a name with a typing mistake still puts that candidate first', async () => {
+    const names = await getNames('q=awa%20dialo');
+
+    expect(names[0]).toBe('Awa Diallo');
+  });
+
+  it('a job title with a typing mistake still matches', async () => {
+    const names = await getNames('q=acountant');
+
+    expect(names).toContain('Emma Martin');
+  });
+
   it('a name matches without its accents', async () => {
     const names = await getNames('q=chloe');
 

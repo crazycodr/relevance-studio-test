@@ -86,7 +86,13 @@ describe('ApplicationSearchQueryAdapter', () => {
   it('a search text weighs the candidate name, then the job title, then the tags', () => {
     const query = ApplicationSearchQueryAdapter.toQuery(aSearch({ text: 'awa', sort: { field: 'relevance' } }));
 
-    expect(JSON.stringify(query.query)).toMatch(/"boost":5.*"boost":3.*"boost":2/);
+    expect(JSON.stringify(query.query)).toMatch(/"boost":5.*"boost":4.*"boost":3.*"boost":2/);
+  });
+
+  it('a search text tolerates typing mistakes in the name and the job title', () => {
+    const query = ApplicationSearchQueryAdapter.toQuery(aSearch({ text: 'dialo', sort: { field: 'relevance' } }));
+
+    expect(JSON.stringify(query.query).match(/"fuzziness":"AUTO"/g)).toHaveLength(2);
   });
 
   it('a search text favours recent, active applications without overtaking a better match', () => {

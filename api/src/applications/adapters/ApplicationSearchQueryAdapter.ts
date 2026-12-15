@@ -63,7 +63,12 @@ export const ApplicationSearchQueryAdapter = Object.freeze({
   },
 });
 
-// BM25 with boosts (docs/brief.md: name ×5, job title ×3, tags ×2); the name also matches as typed so far.
+// Typing mistakes: one letter off from 3 letters, two from 6 (AUTO). The first letter must match, so a misspelled
+// word expands to few terms even in an index of a million applications.
+const typingTolerance = { fuzziness: 'AUTO', prefix_length: 1 } as const;
+
+// BM25 with boosts (docs/brief.md: name ×5, job title ×3, tags ×2). The name matches as typed so far, and with a
+// typing mistake at a lower boost, so an exact match always ranks above a near one.
 function toTextQuery(text: string): estypes.QueryDslQueryContainer {
   return {
     bool: {
@@ -76,7 +81,15 @@ function toTextQuery(text: string): estypes.QueryDslQueryContainer {
             boost: 5,
           },
         },
-        { multi_match: { query: text, fields: ['job_title.french', 'job_title.english'], boost: 3 } },
+        { match: { candidate_name: { query: text, ...typingTolerance, boost: 4 } } },
+        {
+          multi_match: {
+            query: text,
+            fields: ['job_title.french', 'job_title.english'],
+            ...typingTolerance,
+            boost: 3,
+          },
+        },
         { match: { tags: { query: text, boost: 2 } } },
       ],
       minimum_should_match: 1,
