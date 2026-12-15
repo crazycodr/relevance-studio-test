@@ -49,7 +49,7 @@ Indexed application fields: `id`, `revision`, `candidate_id`, `candidate_name`, 
 |---|---|---|
 | Browser | Hold 500,000 rows (about 200 MB of JSON) | A 100-row window in a virtualised grid |
 | Database | Deep `OFFSET`, filtered counts, relevance, five joins per row at 20 requests per second | Source of truth and writes only |
-| Elasticsearch | Show a write in search before its refresh (1 s); page past 10,000 with `from`/`size`; count exactly past 10,000 | Order from the cache, content from `mget` by ID (real-time); `search_after` past cached pages; estimated totals |
+| Elasticsearch | Show a write in search before its refresh (1 s); page past 10,000 with `from`/`size`; count exactly past 10,000 | Order from the cache, content from `mget` by ID (real-time); no paging past the cached rows; estimated totals |
 | Queue | Deliver exactly once, in order | Idempotent workers, external versioning |
 
 ### Architecture
@@ -77,7 +77,7 @@ Indexed application fields: `id`, `revision`, `candidate_id`, `candidate_name`, 
 - **Search key** = hash of everything that affects the search: organisation, normalised filters, sort, search text, relevance settings version. The position is not part of it.
 - **Value** (Redis): IDs of the first 10 pages (1,000 IDs), sort values of the last one, total and facets. About 15 KB.
 - **Each page**: read the slice of IDs, extend the 5-minute TTL, then `mget` the documents from the index.
-- **Past page 10**: continue with `search_after` from the last sort values, uncached.
+- **Nothing past page 10**: the list stops at 1,000 rows. The grid shows the total and asks the recruiter to narrow the search. Paging deeper would mean searching the index again for every page, which is what this design avoids.
 - **Lifetime**: the key is only used to page. Changing the sort, a filter or the search text, or leaving the grid, drops it; it is no longer extended and dies with its TTL.
 - **Expired key**: the search is replayed, the entry rebuilt, and the response says `reordered: true`.
 - **One build per key**: a short `SET NX` lock makes a second identical request wait instead of rebuilding.
@@ -122,7 +122,7 @@ Never store content here: it would be stale after the first change.
 ```
 
 - **Cursor**: opaque; carries the normalised search parameters and the position. The server derives the search key from it and can rebuild an expired entry.
-- **`limit`**: 100 by default, 200 at most. No page number, no `offset`.
+- **`limit`**: 100 by default, 200 at most. No page number, no `offset`. The last cached page returns no cursor.
 - **Total**: exact up to 10,000, estimated beyond; total and facets come with the first page only.
 - **Filters and sorts**: allow-list below; anything else returns `400`. With `q`, the default sort is relevance.
 
@@ -156,7 +156,8 @@ The grid renders only visible rows plus 10 (fixed row height) and keeps at most 
 | Refused | Instead |
 |---|---|
 | The whole list, even in the background | A 100-row window |
-| Page numbers and `OFFSET` | Cursor, then `search_after` |
+| Page numbers and `OFFSET` | Cursor |
+| Paging past the first 1,000 rows | Narrow the search; the total says how many rows match |
 | An exact total on every request | Exact up to 10,000, estimated beyond |
 | Columns outside the grid (CV, notes, history) in the list | Loaded when the application is opened |
 | Filters or sorts outside the allow-list | `400` |
