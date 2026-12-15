@@ -37,3 +37,4 @@ Base ADRs 0001–0099 are copied verbatim from the software factory, **v1.3.0** 
 | [0107](0107-stack-and-local-environment.md) | Stack and local environment | 0011, 0015, 0016 | Proposed |
 | [0108](0108-workstation.md) | Work on the developer's workstation | 0014 | Proposed |
 | [0109](0109-local-pipeline.md) | Local pipeline | 0012 | Proposed |
+| [0110](0110-api-contract.md) | API contract of the application grid | — | Proposed |

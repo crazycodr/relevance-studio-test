@@ -1,0 +1,42 @@
+{
+  "grid": {
+    "title": "Candidatures",
+    "total_one": "{{formattedCount}} candidature",
+    "total_other": "{{formattedCount}} candidatures",
+    "totalAtLeast": "Plus de {{formattedCount}} candidatures",
+    "loading": "Chargement des candidatures…",
+    "error": "Les candidatures n’ont pas pu être chargées.",
+    "retry": "Réessayer",
+    "noScore": "—",
+    "columns": {
+      "candidate": "Candidat",
+      "jobTitle": "Poste",
+      "department": "Service",
+      "location": "Lieu",
+      "stage": "Étape",
+      "status": "Statut",
+      "appliedAt": "Reçue le",
+      "score": "Score"
+    }
+  },
+  "stage": {
+    "applied": "Reçue",
+    "screening": "Présélection",
+    "interview": "Entrevue",
+    "assessment": "Évaluation",
+    "offer": "Offre"
+  },
+  "status": {
+    "new": "Nouvelle",
+    "active": "Active",
+    "on_hold": "En attente",
+    "rejected": "Refusée",
+    "withdrawn": "Retirée",
+    "hired": "Embauché"
+  },
+  "language": {
+    "label": "Langue",
+    "en": "English",
+    "fr": "Français"
+  }
+}

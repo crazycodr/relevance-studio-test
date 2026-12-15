@@ -1,0 +1,11 @@
+{
+  "name": "@relevance-studio/contract",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "openapi-typescript openapi.yaml --enum-values -o ../api/src/common/contract/openapi.generated.ts && openapi-typescript openapi.yaml --enum-values -o ../web/src/common/contract/openapi.generated.ts && openapi-typescript openapi.yaml --enum-values -o ../tools/src/common/contract/openapi.generated.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0"
+  }
+}

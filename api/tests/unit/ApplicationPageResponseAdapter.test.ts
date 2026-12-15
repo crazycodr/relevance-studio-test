@@ -1,0 +1,51 @@
+// Every field of a row crosses from the index document to the response unchanged (testing standard, TS-14).
+import { describe, expect, it } from 'vitest';
+import { ApplicationHitAdapter } from '../../src/applications/adapters/ApplicationHitAdapter.ts';
+import { ApplicationPageResponseAdapter } from '../../src/applications/adapters/ApplicationPageResponseAdapter.ts';
+
+const document = {
+  id: 'app_9f3',
+  revision: 14,
+  candidate_name: 'Awa Diallo',
+  job_title: 'Backend developer',
+  department: 'Engineering',
+  location: 'Montréal',
+  stage: 'screening',
+  status: 'new',
+  applied_at: '2026-12-14T09:12:00.000Z',
+  score: 82,
+};
+
+describe('ApplicationPageResponseAdapter', () => {
+  it('a row of the response holds every field of its index document', () => {
+    const page = {
+      applications: [ApplicationHitAdapter.toApplication(document)],
+      nextPosition: undefined,
+      total: undefined,
+    };
+
+    const response = ApplicationPageResponseAdapter.toResponse(page);
+
+    expect(response.rows[0]).toEqual({ ...document, matches: true });
+  });
+
+  it('the last page has no cursor', () => {
+    const response = ApplicationPageResponseAdapter.toResponse({
+      applications: [],
+      nextPosition: undefined,
+      total: undefined,
+    });
+
+    expect(response.cursor).toBeNull();
+  });
+
+  it('a total beyond the exact count says it is a lower bound', () => {
+    const response = ApplicationPageResponseAdapter.toResponse({
+      applications: [],
+      nextPosition: undefined,
+      total: { value: 10_000, isExact: false },
+    });
+
+    expect(response.total).toEqual({ value: 10_000, exact: false });
+  });
+});

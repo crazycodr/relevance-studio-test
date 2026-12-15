@@ -1,0 +1,42 @@
+{
+  "grid": {
+    "title": "Applications",
+    "total_one": "{{formattedCount}} application",
+    "total_other": "{{formattedCount}} applications",
+    "totalAtLeast": "More than {{formattedCount}} applications",
+    "loading": "Loading applications…",
+    "error": "The applications could not be loaded.",
+    "retry": "Try again",
+    "noScore": "—",
+    "columns": {
+      "candidate": "Candidate",
+      "jobTitle": "Job opening",
+      "department": "Department",
+      "location": "Location",
+      "stage": "Stage",
+      "status": "Status",
+      "appliedAt": "Applied on",
+      "score": "Score"
+    }
+  },
+  "stage": {
+    "applied": "Applied",
+    "screening": "Screening",
+    "interview": "Interview",
+    "assessment": "Assessment",
+    "offer": "Offer"
+  },
+  "status": {
+    "new": "New",
+    "active": "Active",
+    "on_hold": "On hold",
+    "rejected": "Rejected",
+    "withdrawn": "Withdrawn",
+    "hired": "Hired"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "fr": "Français"
+  }
+}

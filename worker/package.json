@@ -1,0 +1,19 @@
+{
+  "name": "@relevance-studio/worker",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./indexing": "./src/applications/indexing.ts"
+  },
+  "scripts": {
+    "reindex": "tsx src/reindex.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@elastic/elasticsearch": "^8.19.2",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
+}

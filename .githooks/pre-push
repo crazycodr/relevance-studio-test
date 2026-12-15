@@ -1,0 +1,13 @@
+#!/bin/sh
+# Runs the pipeline before every push (base ADR 0012), unless reports/ci-summary.md is already green and valid for
+# the exact commit being pushed and the working tree holds no uncommitted change.
+head="$(git rev-parse HEAD)"
+summary=reports/ci-summary.md
+if [ -z "$(git status --porcelain)" ] && [ -f "$summary" ] \
+  && grep -q "^- \*\*Result\*\*: passed$" "$summary" \
+  && grep -q "^- \*\*Commit\*\*: \`$head\`$" "$summary" \
+  && grep -q "^- \*\*Valid for this commit\*\*: yes$" "$summary"; then
+  echo "Pipeline already green for $head."
+  exit 0
+fi
+exec sh tools/ci/run-pipeline.sh

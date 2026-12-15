@@ -1,0 +1,10 @@
+%% Infrastructure of the local stack (base ADR 0010): each kind of service once.
+flowchart LR
+  recruiter([Recruiter's browser]) -->|web.&lt;project&gt;.localhost| proxy[Shared proxy]
+  proxy --> web[Web: grid, nginx]
+  web -->|/api| api[API: Fastify]
+  api -->|search_after, by organisation| search[(Elasticsearch: application index)]
+  seed[Seed tool] -->|generated data| db[(PostgreSQL: source of truth)]
+  seed -->|reindex through the worker's indexing| search
+  proxy -.-> kibana[Kibana] -.-> search
+  proxy -.-> adminer[Adminer] -.-> db

@@ -7,3 +7,6 @@ IMPROVEMENTS.md
 .env
 node_modules/
 reports/
+dist/
+test-results/
+playwright-report/
