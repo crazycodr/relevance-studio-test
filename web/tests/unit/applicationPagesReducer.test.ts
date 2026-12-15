@@ -1,4 +1,4 @@
-// The grid's pages: what a loaded, failed, retried or forgotten page changes.
+// The grid's pages: what a loaded, failed, retried or forgotten page, or a new search, changes.
 import { describe, expect, it } from 'vitest';
 import { ApplicationPagesAction } from '../../src/applications/enums/ApplicationPagesAction.ts';
 import {
@@ -20,6 +20,7 @@ function aRow(id: string): ApplicationRow {
     status: 'new',
     appliedAt: '2026-12-14T09:12:00Z',
     score: 82,
+    relevance: null,
   };
 }
 
@@ -28,6 +29,7 @@ function aPage(fields: Partial<ApplicationPage> = {}): ApplicationPage {
     rows: [aRow('app_1'), aRow('app_2')],
     nextCursor: 'cursor-1',
     total: { value: 4, isExact: true },
+    facets: { stage: {}, status: { new: 4 }, department: {}, source: {} },
     ...fields,
   };
 }
@@ -123,5 +125,29 @@ describe('applicationPagesReducer', () => {
       isHeld: false,
       cursors: [null, 'cursor-1'],
     });
+  });
+
+  it('the first page keeps the facets of the search', () => {
+    const state = applicationPagesReducer(initialApplicationPagesState, {
+      type: ApplicationPagesAction.pageLoaded,
+      page: 0,
+      pageSize: 2,
+      content: aPage(),
+    });
+
+    expect(state.facets?.status).toEqual({ new: 4 });
+  });
+
+  it('a new search forgets every page, cursor, total and facet of the previous one', () => {
+    const loaded = applicationPagesReducer(initialApplicationPagesState, {
+      type: ApplicationPagesAction.pageLoaded,
+      page: 0,
+      pageSize: 2,
+      content: aPage(),
+    });
+
+    const searched = applicationPagesReducer(loaded, { type: ApplicationPagesAction.searchStarted });
+
+    expect(searched).toEqual({ ...initialApplicationPagesState, searchCount: 1 });
   });
 });

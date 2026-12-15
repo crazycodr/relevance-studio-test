@@ -18,6 +18,9 @@ export const ApplicationPageResponseAdapter = Object.freeze({
     if (page.total !== undefined) {
       response.total = { value: page.total.value, exact: page.total.isExact };
     }
+    if (page.facets !== undefined) {
+      response.facets = page.facets;
+    }
     return response;
   },
 });
@@ -34,6 +37,7 @@ function toRow(application: Application): ApplicationRowResponse {
     status: application.status,
     applied_at: application.appliedAt,
     score: application.score,
+    relevance: application.relevance,
     matches: true,
   };
 }

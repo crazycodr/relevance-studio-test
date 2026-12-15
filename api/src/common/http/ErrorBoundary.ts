@@ -34,7 +34,15 @@ function toErrorResponse(error: CodedError): ErrorResponse {
   return { code: toPublicCode(error.code), message: error.message };
 }
 
-const publicCodes: readonly string[] = ['invalid_limit', 'invalid_cursor', 'search_unavailable'];
+const publicCodes: readonly string[] = [
+  'invalid_limit',
+  'invalid_cursor',
+  'cursor_with_params',
+  'unsupported_filter',
+  'unsupported_sort',
+  'invalid_filter',
+  'search_unavailable',
+];
 
 function toPublicCode(code: string): PublicErrorCode {
   // Safe: only the codes listed in the contract pass this check.

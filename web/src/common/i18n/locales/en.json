@@ -17,7 +17,8 @@
       "status": "Status",
       "appliedAt": "Applied on",
       "score": "Score"
-    }
+    },
+    "noMatch": "No application matches. Change the search or the filters."
   },
   "stage": {
     "applied": "Applied",
@@ -38,5 +39,35 @@
     "label": "Language",
     "en": "English",
     "fr": "Français"
+  },
+  "filters": {
+    "search": "Search",
+    "searchPlaceholder": "Candidate, job opening or tag",
+    "status": "Status",
+    "stage": "Stage",
+    "department": "Department",
+    "source": "Source",
+    "sort": "Sort",
+    "all": "All",
+    "valueWithCount": "{{value}} ({{count}})"
+  },
+  "sort": {
+    "newest": "Newest first",
+    "relevance": "Best match first",
+    "applied_at": "Oldest first",
+    "-score": "Highest score first",
+    "candidate_name": "Candidate, A to Z",
+    "job_title": "Job opening, A to Z",
+    "-last_activity_at": "Latest activity first",
+    "score": "Lowest score first",
+    "-updated_at": "Latest change first"
+  },
+  "source": {
+    "career_site": "Career site",
+    "referral": "Referral",
+    "job_board": "Job board",
+    "agency": "Agency",
+    "linkedin": "LinkedIn",
+    "event": "Event"
   }
 }

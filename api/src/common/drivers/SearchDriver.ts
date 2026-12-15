@@ -10,23 +10,32 @@ export class SearchDriverFailure extends CodedError {
 export interface SearchRequest {
   index: string;
   query: estypes.QueryDslQueryContainer;
+  /** Applied to the hits after the aggregations are counted. */
+  postFilter: estypes.QueryDslQueryContainer | undefined;
   sort: estypes.Sort;
   size: number;
   searchAfter: estypes.SortResults | undefined;
   /** How many hits to count exactly; false skips the count. */
   trackTotalHits: number | false;
+  /** Whether hits carry their score when the sort is not by score. */
+  trackScores: boolean;
+  aggregations: Record<string, estypes.AggregationsAggregationContainer> | undefined;
   sourceFields: string[];
 }
 
 export interface SearchHit {
   id: string;
   source: unknown;
+  /** Null when the search computed no score. */
+  score: number | null;
   sortValues: estypes.SortResults;
 }
 
 export interface SearchResult {
   hits: SearchHit[];
   total: { value: number; isExact: boolean } | undefined;
+  /** As the index answers them; undefined when none were asked. */
+  aggregations: unknown;
 }
 
 export interface SearchDriver {
@@ -49,19 +58,24 @@ export function createElasticsearchDriver(settings: { url: string }): SearchDriv
         const response = await client.search({
           index: request.index,
           query: request.query,
+          post_filter: request.postFilter,
           sort: request.sort,
           size: request.size,
           search_after: request.searchAfter,
           track_total_hits: request.trackTotalHits,
+          track_scores: request.trackScores,
+          aggregations: request.aggregations,
           _source: request.sourceFields,
         });
         return {
           hits: response.hits.hits.map((hit) => ({
             id: hit._id ?? '',
             source: hit._source,
+            score: hit._score ?? null,
             sortValues: hit.sort ?? [],
           })),
           total: readTotal(response.hits.total),
+          aggregations: response.aggregations,
         };
       } catch (cause) {
         throw new SearchDriverFailure('The search index did not answer the search.', { cause });

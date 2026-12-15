@@ -1,15 +1,17 @@
-%% One page of the grid, read by cursor (merge request 1: no ID cache yet).
+%% One page of the grid, read by cursor (merge request 2: filters, sorts and search, no ID cache yet).
 sequenceDiagram
   participant Grid as Grid (browser)
   participant API
   participant Index as Search index
-  Grid->>API: GET /orgs/{org}/applications?limit=100
-  API->>Index: search organisation, sort applied_at desc then id, size 101, count up to 10,000
-  Index-->>API: 101 hits and total
-  API-->>Grid: 100 rows, total, cursor of the 100th row
+  Note over Grid: Filter, sort or search text changed, then 250 ms without change, the request in flight is aborted
+  Grid->>API: GET /orgs/{org}/applications?q=...&status=...&sort=...&limit=100
+  API->>API: check every parameter against the allow-list (400 otherwise), normalise the view
+  API->>Index: organisation and filters, search text by relevance, facet filters after the counts, sort then id, size 101, count up to 10,000
+  Index-->>API: 101 hits with relevance, total, facets
+  API-->>Grid: 100 rows, total, facets, cursor carrying the view and the 100th row's sort values
   Note over Grid: Scrolled within one page of the end
   Grid->>API: GET /orgs/{org}/applications?cursor=...
-  API->>API: read the cursor, refuse it if it belongs to another organisation
-  API->>Index: same search, search_after the cursor's sort values, no count
+  API->>API: read the cursor, refuse it if it belongs to another organisation or comes with other parameters
+  API->>Index: the cursor's view, search_after its sort values, no count, no facets
   Index-->>API: 101 hits
   API-->>Grid: 100 rows, next cursor (none on the last page)

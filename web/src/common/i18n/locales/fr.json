@@ -17,7 +17,8 @@
       "status": "Statut",
       "appliedAt": "Reçue le",
       "score": "Score"
-    }
+    },
+    "noMatch": "Aucune candidature ne correspond. Changez la recherche ou les filtres."
   },
   "stage": {
     "applied": "Reçue",
@@ -38,5 +39,35 @@
     "label": "Langue",
     "en": "English",
     "fr": "Français"
+  },
+  "filters": {
+    "search": "Rechercher",
+    "searchPlaceholder": "Candidat, poste ou étiquette",
+    "status": "Statut",
+    "stage": "Étape",
+    "department": "Service",
+    "source": "Provenance",
+    "sort": "Tri",
+    "all": "Toutes",
+    "valueWithCount": "{{value}} ({{count}})"
+  },
+  "sort": {
+    "newest": "Plus récentes d’abord",
+    "relevance": "Plus pertinentes d’abord",
+    "applied_at": "Plus anciennes d’abord",
+    "-score": "Meilleur score d’abord",
+    "candidate_name": "Candidat, de A à Z",
+    "job_title": "Poste, de A à Z",
+    "-last_activity_at": "Activité la plus récente d’abord",
+    "score": "Plus bas score d’abord",
+    "-updated_at": "Modification la plus récente d’abord"
+  },
+  "source": {
+    "career_site": "Site carrière",
+    "referral": "Recommandation",
+    "job_board": "Site d’emploi",
+    "agency": "Agence",
+    "linkedin": "LinkedIn",
+    "event": "Événement"
   }
 }

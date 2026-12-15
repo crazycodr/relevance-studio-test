@@ -1,5 +1,5 @@
 import type { SearchIndexDriver } from '../../common/drivers/SearchIndexDriver.ts';
-import { applicationIndexMappings } from '../constants/applicationIndexMappings.ts';
+import { applicationIndexDefinition } from '../constants/applicationIndexDefinition.ts';
 import { ApplicationIndexUnavailable } from '../errors/IndexingErrors.ts';
 import type { ApplicationDocument } from '../models/ApplicationDocument.ts';
 
@@ -31,7 +31,7 @@ export function createApplicationIndexRepository(dependencies: {
   return Object.freeze({
     async recreate(): Promise<void> {
       try {
-        await searchIndexDriver.recreateIndex(indexName, applicationIndexMappings);
+        await searchIndexDriver.recreateIndex(indexName, applicationIndexDefinition);
       } catch (cause) {
         throw new ApplicationIndexUnavailable('The application index could not be created.', { cause });
       }

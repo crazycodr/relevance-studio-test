@@ -15,4 +15,6 @@ export interface ApplicationRow {
   status: ApplicationStatus;
   appliedAt: string;
   score: number | null;
+  /** Relevance for the search text; null without one. */
+  relevance: number | null;
 }
