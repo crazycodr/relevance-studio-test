@@ -66,7 +66,7 @@ Indexed application fields: `id`, `revision`, `candidate_id`, `candidate_name`, 
 
 #### 2. A queue keeps the index in sync
 
-1. The API writes to the database (optimistic concurrency), then publishes the ID and revision to SNS → SQS FIFO or Pub/Sub, ordered by `application_id`. No outbox: it is only worth its weight when one write spans several systems.
+1. The API writes to the database (optimistic concurrency), then publishes the ID and revision to RabbitMQ, which runs in Docker like the rest of the stack. No outbox: it is only worth its weight when one write spans several systems.
 2. A worker reloads the application from the database, builds the full document and indexes it with `version_type=external` and the revision. A late or replayed message is rejected by the index.
 3. Bulk propagations (bulk actions, job opening renamed) use a separate low-priority queue, in batches of 500, so they never delay interactive changes.
 4. Workers autoscale on queue lag; target: 2 s at p95 from database write to index.
