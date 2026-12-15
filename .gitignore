@@ -1,0 +1,9 @@
+# Working files, never committed (base ADRs 0002 and 0006)
+PROGRESSION.md
+plans/
+IMPROVEMENTS.md
+
+# Local environment and generated reports
+.env
+node_modules/
+reports/
