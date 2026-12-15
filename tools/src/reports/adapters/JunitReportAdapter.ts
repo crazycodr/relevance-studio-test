@@ -1,5 +1,5 @@
 import { XMLParser } from 'fast-xml-parser';
-import { TestResult } from '../models/TestReport.ts';
+import { TestResult } from '../enums/TestResult.ts';
 import type { TestCase } from '../models/TestReport.ts';
 
 interface JunitTestCase {

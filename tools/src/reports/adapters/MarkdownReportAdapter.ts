@@ -1,4 +1,4 @@
-import { TestResult } from '../models/TestReport.ts';
+import { TestResult } from '../enums/TestResult.ts';
 import type { TestReport } from '../models/TestReport.ts';
 
 /** Adapter from a test report to its readable Markdown form (testing standard, TS-5). */

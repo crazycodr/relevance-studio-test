@@ -1,5 +1,4 @@
-export const TestResult = Object.freeze({ passed: 'passed', failed: 'failed', skipped: 'skipped' } as const);
-export type TestResult = (typeof TestResult)[keyof typeof TestResult];
+import type { TestResult } from '../enums/TestResult.ts';
 
 export interface TestCase {
   name: string;

@@ -13,7 +13,8 @@ const exactTotalUpTo = 10_000;
 export interface ApplicationSearchRepository {
   /**
    * Reads one page of applications of an organisation from the search index, never from the database.
-   * @throws {ApplicationSearchUnavailable} when the search index does not answer, or answers an unexpected sort.
+   * @throws {ApplicationSearchUnavailable} when the search index does not answer.
+   * @throws {UnexpectedSearchAnswer} when the index answers sort values of another shape.
    */
   getPage: (search: ApplicationSearch) => Promise<ApplicationPage>;
 }
