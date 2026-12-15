@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+reports
+.env
+.git
+PROGRESSION.md
+plans
+IMPROVEMENTS.md

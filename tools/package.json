@@ -1,0 +1,21 @@
+{
+  "name": "@relevance-studio/tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed": "tsx src/seed/main.ts",
+    "pipeline": "tsx src/pipeline/main.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "report": "tsx src/reports/main.ts",
+    "check:diagrams": "tsx src/diagrams/main.ts",
+    "check:stack": "tsx src/stack/main.ts"
+  },
+  "dependencies": {
+    "@relevance-studio/worker": "*",
+    "pg": "^8.23.1",
+    "fast-xml-parser": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
+}

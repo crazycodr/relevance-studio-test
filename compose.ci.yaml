@@ -1,0 +1,34 @@
+# The pipeline's own stack (base ADR 0012), added to compose.yaml under the worktree's name with a -ci suffix.
+# It never shares containers, volumes or data with the development stack.
+
+services:
+  pipeline:
+    build: { context: ., target: pipeline }
+    profiles: [ci]
+    environment:
+      DATABASE_URL: postgres://grid:grid@db:5432/grid
+      SEARCH_URL: http://search:9200
+      SEARCH_INDEX: applications
+      ORGANISATION_ID: org_0001
+      SEED_APPLICATIONS: '10000'
+      API_URL: http://api:3000
+      E2E_BASE_URL: http://grid-web
+      PIPELINE_COMMIT: ${PIPELINE_COMMIT:-unknown}
+      PIPELINE_WORKTREE_CLEAN: ${PIPELINE_WORKTREE_CLEAN:-false}
+      PIPELINE_BUILD_SECONDS: ${PIPELINE_BUILD_SECONDS:-0}
+    volumes:
+      - ./reports:/app/reports
+    depends_on:
+      db: { condition: service_healthy }
+      search: { condition: service_healthy }
+      web: { condition: service_healthy }
+
+  # The pipeline's stack is reached inside its own network only: no proxy route, no host port.
+  api:
+    networks: !override [default]
+    labels: !reset {}
+
+  web:
+    networks: !override
+      default: { aliases: [grid-web] }
+    labels: !reset {}

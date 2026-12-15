@@ -6,7 +6,7 @@
 Base ADRs 0011, 0015 and 0016 leave to the project its stack, its local install and start commands, its services and host names, and where its clones live. The design in the brief settles the parts: a database for writes, a search index for the list, a queue and workers between them, and an ID cache for paging.
 
 ## Decision
-- **Stack**: TypeScript on Node.js. Units: `api/` (HTTP API described by OpenAPI), `worker/` (indexing and index check), `web/` (React grid). PostgreSQL is the source of truth, Elasticsearch the search index, Redis the ID cache.
+- **Stack**: TypeScript on Node.js. Units: `api/` (HTTP API described by OpenAPI), `worker/` (indexing and index check), `web/` (React grid), and `tools/` (data generator, pipeline, reports), with the contract in `contract/`. PostgreSQL is the source of truth, Elasticsearch the search index, Redis the ID cache.
 - **Queue**: RabbitMQ, a service that runs in Docker, since the project runs locally only (*assumed* over Kafka or Redis Streams). Two queues: interactive changes, and bulk propagations at low priority.
 - **Local stack**: `compose.yaml` at the root; `docker compose up -d` installs and starts it. Behind the proxy: `web`, `api`, `kibana` (index console), `rabbitmq` (queue console) and `adminer` (database console), at `<service>.<project>.localhost`. Inside the network only: `db`, `search`, `cache`, `queue`, `worker`. The README lists them.
 - **Cloud stack**: none is deployed; the project is shown locally, with no preview environment.
@@ -16,3 +16,4 @@ Base ADRs 0011, 0015 and 0016 leave to the project its stack, its local install 
 
 ## History
 - Created at factorization, software factory v1.3.0.
+- Adjusted with the first code: the `tools/` unit.
